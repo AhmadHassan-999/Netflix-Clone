@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>StreamFlix</title>
+    <link rel="stylesheet" href="style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="nav" id="nav">
+        <div class="logo" onclick="goHome()">STREAM<span>FLIX</span></div>
+        <ul class="nav-links">
+            <li><a class="active" onclick="goHome()">Home</a></li>
+            <li><a onclick="scrollToRow('trendingRow','Trending Now')">Trending</a></li>
+            <li><a onclick="scrollToRow('moviesRow','Popular Movies')">Movies</a></li>
+            <li><a onclick="scrollToRow('seriesRow','Top TV Series')">TV Series</a></li>
+            <li><a onclick="openMyList()">My List</a></li>
+        </ul>
+        <div class="nav-right">
+            <div class="srch" id="srch">
+                <i class="fas fa-search" onclick="toggleSearch()"></i>
+                <input type="text" id="sInput" placeholder="Search..." oninput="doSearch(this.value)" />
+            </div>
+            <div class="bell"><i class="fas fa-bell"></i><span class="bell-dot"></span></div>
+            <div class="avatar-btn">AH
+                <div class="avatar-menu">
+                    <div class="av-item"><i class="fas fa-user"></i> Profile</div>
+                    <div class="av-item"><i class="fas fa-heart"></i> Watchlist</div>
+                    <div class="av-item"><i class="fas fa-gear"></i> Settings</div>
+                    <div class="av-sep"></div>
+                    <div class="av-item red"><i class="fas fa-sign-out-alt"></i> Sign Out</div>
+                </div>
+            </div>
+            <button class="hamburger" onclick="toggleMob()"><span></span><span></span><span></span></button>
+        </div>
+    </nav>
+
+    <!-- MOBILE NAV -->
+    <div class="mob-nav" id="mobNav">
+        <a onclick="goHome();toggleMob()"><i class="fas fa-home"></i> Home</a>
+        <a onclick="scrollToRow('trendingRow','Trending Now');toggleMob()"><i class="fas fa-fire"></i> Trending</a>
+        <a onclick="scrollToRow('moviesRow','Popular Movies');toggleMob()"><i class="fas fa-film"></i> Movies</a>
+        <a onclick="scrollToRow('seriesRow','Top TV Series');toggleMob()"><i class="fas fa-tv"></i> TV Series</a>
+        <a onclick="openMyList();toggleMob()"><i class="fas fa-heart"></i> My List</a>
+    </div>
+
+    <!-- SEARCH OVERLAY -->
+    <div id="searchOverlay">
+        <div class="so-head">
+            <span id="soCount"></span>
+            <button onclick="closeSearch()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="so-grid" id="soGrid"></div>
+    </div>
+
+    <!-- CATEGORY PAGE -->
+    <div id="catPage">
+        <div class="cat-top">
+            <button class="back-btn" onclick="goHome()"><i class="fas fa-arrow-left"></i> Back</button>
+            <h1 id="catTitle"></h1>
+        </div>
+        <div class="cat-filters" id="catFilters">
+            <button class="f-btn on" onclick="filterCat(this,'all')">All</button>
+            <button class="f-btn" onclick="filterCat(this,'movie')">Movies</button>
+            <button class="f-btn" onclick="filterCat(this,'series')">Series</button>
+            <button class="f-btn" onclick="filterCat(this,'action')">Action</button>
+            <button class="f-btn" onclick="filterCat(this,'drama')">Drama</button>
+            <button class="f-btn" onclick="filterCat(this,'sci')">Sci-Fi</button>
+        </div>
+        <div class="cat-grid" id="catGrid"></div>
+    </div>
+
+    <!-- MY LIST PAGE -->
+    <div id="mylistPage">
+        <div class="cat-top">
+            <button class="back-btn" onclick="goHome()"><i class="fas fa-arrow-left"></i> Back</button>
+            <h1>My List</h1>
+        </div>
+        <div class="cat-grid" id="mylistGrid"></div>
+        <div class="mylist-empty" id="mylistEmpty" style="display:none">
+            <i class="fas fa-heart-crack"></i>
+            <h3>Your list is empty</h3>
+            <p>Add movies by clicking <i class="fas fa-plus"></i> on any title</p>
+            <button class="btn-play" onclick="goHome()" style="margin-top:8px">Browse Titles</button>
+        </div>
+    </div>
+
+    <!-- HOME -->
+    <div id="homePage">
+
+        <!-- HERO -->
+        <div class="hero">
+            <div class="hero-bg" id="heroBg"></div>
+            <div class="hero-grad"></div>
+            <div class="hero-content">
+                <div class="hero-badge" id="heroBadge" style="display:none"></div>
+                <h1 class="hero-title" id="heroTitle">—</h1>
+                <div class="hero-meta" id="heroMeta"></div>
+                <p class="hero-desc" id="heroDesc"></p>
+                <div class="hero-btns">
+                    <button class="btn-play" id="hPlayBtn"><i class="fas fa-play"></i> Play</button>
+                    <button class="btn-info" id="hInfoBtn"><i class="fas fa-circle-info"></i> More Info</button>
+                    <button class="btn-add-hero" id="hAddBtn" title="Add to list"><i class="fas fa-plus"></i></button>
+                </div>
+            </div>
+            <div class="hero-dots" id="heroDots"></div>
+            <button class="hero-arr" id="hPrev"><i class="fas fa-chevron-left"></i></button>
+            <button class="hero-arr" id="hNext"><i class="fas fa-chevron-right"></i></button>
+        </div>
+
+        <!-- MOVIE ROWS -->
+        <div class="rows">
+
+            <div class="row-sec" id="s-trending">
+                <div class="row-head">
+                    <h2><span class="nfx-n">N</span> Trending Now</h2>
+                    <span class="see-all" onclick="openCatPage('trending','Trending Now')">See All <i
+                            class="fas fa-angle-right"></i></span>
+                </div>
+                <div class="row-outer">
+                    <button class="row-arrow left" onclick="slideRow('trendingRow',-1)"><i
+                            class="fas fa-chevron-left"></i></button>
+                    <div class="cards-row" id="trendingRow"></div>
+                    <button class="row-arrow right" onclick="slideRow('trendingRow',1)"><i
+                            class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+
+            <div class="row-sec" id="s-movies">
+                <div class="row-head">
+                    <h2>Popular Movies</h2>
+                    <span class="see-all" onclick="openCatPage('movies','Popular Movies')">See All <i
+                            class="fas fa-angle-right"></i></span>
+                </div>
+                <div class="row-outer">
+                    <button class="row-arrow left" onclick="slideRow('moviesRow',-1)"><i
+                            class="fas fa-chevron-left"></i></button>
+                    <div class="cards-row" id="moviesRow"></div>
+                    <button class="row-arrow right" onclick="slideRow('moviesRow',1)"><i
+                            class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+
+            <div class="row-sec" id="s-series">
+                <div class="row-head">
+                    <h2>Top TV Series</h2>
+                    <span class="see-all" onclick="openCatPage('series','Top TV Series')">See All <i
+                            class="fas fa-angle-right"></i></span>
+                </div>
+                <div class="row-outer">
+                    <button class="row-arrow left" onclick="slideRow('seriesRow',-1)"><i
+                            class="fas fa-chevron-left"></i></button>
+                    <div class="cards-row" id="seriesRow"></div>
+                    <button class="row-arrow right" onclick="slideRow('seriesRow',1)"><i
+                            class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+
+            <div class="row-sec" id="s-action">
+                <div class="row-head">
+                    <h2>Action &amp; Thriller</h2>
+                    <span class="see-all" onclick="openCatPage('action','Action & Thriller')">See All <i
+                            class="fas fa-angle-right"></i></span>
+                </div>
+                <div class="row-outer">
+                    <button class="row-arrow left" onclick="slideRow('actionRow',-1)"><i
+                            class="fas fa-chevron-left"></i></button>
+                    <div class="cards-row" id="actionRow"></div>
+                    <button class="row-arrow right" onclick="slideRow('actionRow',1)"><i
+                            class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+
+            <div class="row-sec" id="s-scifi">
+                <div class="row-head">
+                    <h2>Sci-Fi &amp; Fantasy</h2>
+                    <span class="see-all" onclick="openCatPage('scifi','Sci-Fi & Fantasy')">See All <i
+                            class="fas fa-angle-right"></i></span>
+                </div>
+                <div class="row-outer">
+                    <button class="row-arrow left" onclick="slideRow('scifiRow',-1)"><i
+                            class="fas fa-chevron-left"></i></button>
+                    <div class="cards-row" id="scifiRow"></div>
+                    <button class="row-arrow right" onclick="slideRow('scifiRow',1)"><i
+                            class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+
+            <div class="row-sec" id="s-awards">
+                <div class="row-head">
+                    <h2>Award Winners</h2>
+                    <span class="see-all" onclick="openCatPage('awards','Award Winners')">See All <i
+                            class="fas fa-angle-right"></i></span>
+                </div>
+                <div class="row-outer">
+                    <button class="row-arrow left" onclick="slideRow('awardsRow',-1)"><i
+                            class="fas fa-chevron-left"></i></button>
+                    <div class="cards-row" id="awardsRow"></div>
+                    <button class="row-arrow right" onclick="slideRow('awardsRow',1)"><i
+                            class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+
+        </div>
+    </div><!-- /homePage -->
+
+    <!-- MODAL -->
+    <div class="modal-bg" id="modalBg" onclick="closeModal()"></div>
+    <div class="modal" id="modal">
+        <button class="modal-x" onclick="closeModal()"><i class="fas fa-times"></i></button>
+        <div class="modal-banner" id="modalBanner">
+            <div class="modal-banner-grad"></div>
+            <div class="modal-banner-bottom">
+                <div class="modal-m-title" id="mTitle"></div>
+                <div class="modal-acts">
+                    <button class="modal-play-btn" onclick="playFromModal()"><i class="fas fa-play"></i> Play</button>
+                    <button class="modal-mylist-btn" id="mListBtn" onclick="toggleModalList()"><i class="fas fa-plus"
+                            id="mListIcon"></i> My List</button>
+                    <button class="modal-icon-btn" id="mLikeBtn" onclick="likeModal()"><i
+                            class="fas fa-thumbs-up"></i></button>
+                    <button class="modal-icon-btn" onclick="shareModal()"><i class="fas fa-share-nodes"></i></button>
+                </div>
+            </div>
+        </div>
+        <div class="modal-body">
+            <div>
+                <div class="modal-stats" id="mStats"></div>
+                <p class="modal-desc" id="mDesc"></p>
+            </div>
+            <div>
+                <div class="modal-info" id="mGenre"></div>
+                <div class="modal-info" id="mCast"></div>
+                <div class="modal-info" id="mDir"></div>
+                <div class="modal-info" id="mLang"></div>
+            </div>
+        </div>
+        <div class="modal-similar">
+            <h3>More Like This</h3>
+            <div class="sim-grid" id="simGrid"></div>
+        </div>
+    </div>
+
+    <!-- PLAYER -->
+    <div id="player">
+        <div class="ply-top">
+            <span id="plyTitle">Now Playing</span>
+            <button onclick="closePlayer()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="ply-screen">
+            <div class="ply-dummy">
+                <i class="fas fa-film"></i>
+                <div class="ply-movie-name" id="plyName"></div>
+                <div class="ply-note">StreamFlix UI Demo — Real streaming not included</div>
+            </div>
+            <div class="ply-ctrl">
+                <div class="ply-prog" onclick="seekPlayer(event)">
+                    <div class="ply-bar" id="plyBar">
+                        <div class="ply-dot"></div>
+                    </div>
+                </div>
+                <div class="ctrl-row">
+                    <div class="ctrl-l">
+                        <button onclick="plySkip(-10)"><i class="fas fa-backward-step"></i></button>
+                        <button class="ply-pause-btn" onclick="plyToggle(this)" id="plyPauseBtn"><i
+                                class="fas fa-pause"></i></button>
+                        <button onclick="plySkip(10)"><i class="fas fa-forward-step"></i></button>
+                        <button onclick="plyMute(this)"><i class="fas fa-volume-high" id="muteIco"></i></button>
+                        <span class="ply-time" id="plyTime">0:00 / 2:07:30</span>
+                    </div>
+                    <div class="ctrl-r">
+                        <button><i class="fas fa-closed-captioning"></i></button>
+                        <button><i class="fas fa-gear"></i></button>
+                        <button onclick="closePlayer()"><i class="fas fa-compress-arrows-alt"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast"><i class="fas fa-check-circle"></i><span id="toastTxt"></span></div>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="ft-logo">STREAM<span>FLIX</span></div>
+        <div class="ft-cols">
+            <div class="ft-col">
+                <h5>Company</h5><a href="#">About</a><a href="#">Careers</a><a href="#">Press</a>
+            </div>
+            <div class="ft-col">
+                <h5>Support</h5><a href="#">Help Centre</a><a href="#">Contact</a><a href="#">FAQ</a>
+            </div>
+            <div class="ft-col">
+                <h5>Legal</h5><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Cookies</a>
+            </div>
+        </div>
+        <div class="ft-bottom">
+            &copy; 2026 StreamFlix &nbsp;|&nbsp; Built by
+            <a href="https://ahmad-portfolio-js.netlify.app" target="_blank">Ahmad Hassan</a>
+            <a href="https://github.com/AhmadHassan-999" target="_blank"><i class="fab fa-github"></i></a>
+            <a href="mailto:ahmedxortlogix@gmail.com"><i class="fas fa-envelope"></i></a>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
